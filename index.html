@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWA Bloom - Đặt Hàng</title>
+</head>
+<body style="font-family: sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background-color: #f0f4f0; margin: 0; padding: 20px;">
+
+    <div style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 450px; border-top: 8px solid #1A5D1A;">
+        
+        <div id="form-container">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <h1 style="color: #1A5D1A; margin: 0; font-size: 24px;">AWA BLOOM</h1>
+                <p style="color: #666; font-size: 14px;">Vui lòng điền thông tin để nhận hàng tận nơi</p>
+            </div>
+
+            <!-- URL GOOGLE SCRIPT-->
+            <form id="awa-form" action="https://script.google.com/macros/s/AKfycbzNM7kuTJI1A3VllqPBOXbxMc3ymwKwqDBEsYsp5T2QZ2uFiJN5iMKRPnSUY5bAf-paLg/exec" method="POST">
+                
+                <!-- 1. THÔNG TIN LIÊN HỆ -->
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">Họ và tên:</label>
+                    <input type="text" name="TenKhachHang" placeholder="Nhập họ tên..." required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box;">
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">Số điện thoại:</label>
+                    <input type="tel" name="SoDienThoai" placeholder="Nhập số điện thoại..." required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box;">
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">Địa chỉ giao hàng:</label>
+                    <textarea name="DiaChi" rows="2" placeholder="Số nhà, tên đường, phường/xã..." required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; resize: none;"></textarea>
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+                <!-- 2. CHỌN SỐ LƯỢNG SẢN PHẨM -->
+                <p style="font-weight: bold; margin-bottom: 10px; color: #333;">Số lượng sản phẩm đặt mua:</p>
+                
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; background: #fdfdfd; padding: 10px; border-radius: 8px; border: 1px solid #f0f0f0;">
+                    <div>
+                        <strong style="color: #333;">AWA - Smart Garden</strong><br>
+                        <span style="color: #1A5D1A; font-size: 14px;">999.000đ</span>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <span style="margin-right: 10px; font-size: 14px; color: #666;">SL:</span>
+                        <input type="number" name="SL_SmartGarden" value="0" min="0" style="width: 50px; padding: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; background: #fdfdfd; padding: 10px; border-radius: 8px; border: 1px solid #f0f0f0;">
+                    <div>
+                        <strong style="color: #333;">AWA - Deskmate</strong><br>
+                        <span style="color: #1A5D1A; font-size: 14px;">849.000đ</span>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <span style="margin-right: 10px; font-size: 14px; color: #666;">SL:</span>
+                        <input type="number" name="SL_Deskmate" value="0" min="0" style="width: 50px; padding: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">Ghi chú thêm:</label>
+                    <textarea name="Ghichu" rows="2" placeholder="Ghi chú thêm..." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; resize: none;"></textarea>
+                </div>
+
+                <button type="submit" id="submit-btn" style="width: 100%; background: #1A5D1A; color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer;">
+                    XÁC NHẬN ĐẶT HÀNG
+                </button>
+            </form>
+        </div>
+
+        <!-- Trạng thái chờ -->
+        <div id="loading" style="display: none; text-align: center; padding: 40px 20px;">
+            <p style="color: #1A5D1A; font-weight: bold; font-size: 18px;">Đang gửi đơn hàng...</p>
+        </div>
+
+        <!-- Lời cảm ơn -->
+        <div id="thanks-message" style="display: none; text-align: center; padding: 20px;">
+            <div style="color: #1A5D1A; font-size: 60px; margin-bottom: 10px;">✔</div>
+            <h2 style="color: #1A5D1A; margin-top: 0;">ĐẶT HÀNG THÀNH CÔNG!</h2>
+            <p style="color: #333; line-height: 1.6;">Cảm ơn bạn đã tin chọn <b>AWA Bloom</b>.<br>Thông tin đơn hàng đã được gửi đến hệ thống. Chúng mình sẽ liên hệ lại sớm nhất!</p>
+            <div style="margin-top: 25px; padding: 15px; background: #f9f9f9; border-radius: 10px;">
+                <p style="margin: 0; color: #666; font-size: 14px;">Cần hỗ trợ gấp, vui lòng gọi:</p>
+                <a href="tel:0123456789" style="font-size: 22px; color: #d32f2f; text-decoration: none; font-weight: bold;">0123.456.789</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('awa-form');
+        const formContainer = document.getElementById('form-container');
+        const loading = document.getElementById('loading');
+        const thanksMessage = document.getElementById('thanks-message');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            formContainer.style.display = 'none';
+            loading.style.display = 'block';
+
+            const formData = new FormData(form);
+            const params = new URLSearchParams();
+            for (const pair of formData) {
+                params.append(pair[0], pair[1]);
+            }
+            
+            fetch(form.action, { 
+                method: 'POST', 
+                body: params,
+                mode: 'no-cors'
+            })
+            .then(() => {
+                loading.style.display = 'none';
+                thanksMessage.style.display = 'block';
+            })
+            .catch(error => {
+                console.error('Error!', error.message);
+                loading.style.display = 'none';
+                formContainer.style.display = 'block';
+                alert('Có lỗi xảy ra! Vui lòng kiểm tra internet và thử lại.');
+            });
+        });
+    </script>
+
+</body>
+</html>
